@@ -1,0 +1,50 @@
+# del-gitlab-repos
+
+Interactive GitLab project selector and deleter with a curses-based terminal UI.
+
+## Features
+
+- List GitLab projects from a group or your owned projects
+- Server-side search support
+- Interactive multi-select with curses UI
+- Dry-run mode to preview deletions
+- Immediate permanent removal of projects already scheduled for deletion
+
+## Usage
+
+```bash
+# Set your GitLab token
+export GITLAB_TOKEN=glpat-xxxxx
+
+# List projects from a group
+./delete_gitlab_repos.py --group my-team/platform
+
+# List your owned projects and search
+./delete_gitlab_repos.py --mine --search "old-project"
+
+# Dry run (no actual deletion)
+./delete_gitlab_repos.py --group my-team --dry-run
+
+# Permanently remove projects scheduled for deletion
+./delete_gitlab_repos.py --group my-team --permanetly-rm
+```
+
+### Controls
+
+| Key | Action |
+|-----|--------|
+| `↑`/`k` | Move cursor up |
+| `↓`/`j` | Move cursor down |
+| `Space` | Toggle selection |
+| `a` | Toggle all |
+| `Enter` | Confirm selections |
+| `q`/`Esc` | Quit |
+
+## Requirements
+
+- Python 3.10+
+- A GitLab personal access token with `api` scope
+
+## License
+
+MIT
