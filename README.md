@@ -26,7 +26,7 @@ export GITLAB_TOKEN=glpat-xxxxx
 ./delete_gitlab_repos.py --group my-team --dry-run
 
 # Permanently remove projects scheduled for deletion
-./delete_gitlab_repos.py --group my-team --permanetly-rm
+./delete_gitlab_repos.py --group my-team --permanently-rm
 ```
 
 ### Controls
