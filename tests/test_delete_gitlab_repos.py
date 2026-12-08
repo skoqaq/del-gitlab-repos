@@ -70,6 +70,27 @@ class DeleteGitLabReposTests(unittest.TestCase):
         self.assertIsNone(args.group)
         self.assertEqual(args.search, "legacy")
 
+    def test_parse_args_rejects_missing_token(self) -> None:
+        env = {k: v for k, v in os.environ.items() if k != "GITLAB_TOKEN"}
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(
+            sys,
+            "argv",
+            ["delete_gitlab_repos.py", "--mine"],
+        ), mock.patch("sys.stderr"):
+            with self.assertRaises(SystemExit) as ctx:
+                dgr.parse_args()
+        self.assertEqual(ctx.exception.code, 2)
+
+    def test_parse_args_rejects_group_and_mine_together(self) -> None:
+        with mock.patch.dict(os.environ, {"GITLAB_TOKEN": "glpat-test"}), mock.patch.object(
+            sys,
+            "argv",
+            ["delete_gitlab_repos.py", "--group", "team", "--mine"],
+        ), mock.patch("sys.stderr"):
+            with self.assertRaises(SystemExit) as ctx:
+                dgr.parse_args()
+        self.assertEqual(ctx.exception.code, 2)
+
 
 if __name__ == "__main__":
     unittest.main()
