@@ -22,6 +22,10 @@ export GITLAB_TOKEN=glpat-xxxxx
 # List your owned projects and search
 ./delete_gitlab_repos.py --mine --search "old-project"
 
+# List matching projects non-interactively (works on Windows / CI without curses)
+./delete_gitlab_repos.py --mine --list
+./delete_gitlab_repos.py --mine --json
+
 # Dry run (no actual deletion)
 ./delete_gitlab_repos.py --group my-team --dry-run
 

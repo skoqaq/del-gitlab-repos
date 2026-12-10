@@ -91,6 +91,36 @@ class DeleteGitLabReposTests(unittest.TestCase):
                 dgr.parse_args()
         self.assertEqual(ctx.exception.code, 2)
 
+    def test_parse_args_json_implies_list(self) -> None:
+        with mock.patch.dict(os.environ, {"GITLAB_TOKEN": "glpat-test"}), mock.patch.object(
+            sys,
+            "argv",
+            ["delete_gitlab_repos.py", "--mine", "--json"],
+        ):
+            args = dgr.parse_args()
+        self.assertTrue(args.json)
+        self.assertTrue(args.list)
+
+    def test_main_list_json_output_without_curses(self) -> None:
+        sample = [
+            dgr.Project(
+                id=42,
+                name="demo",
+                path_with_namespace="team/demo",
+                web_url="https://gitlab.example/team/demo",
+            )
+        ]
+        with mock.patch.dict(os.environ, {"GITLAB_TOKEN": "glpat-test"}), mock.patch.object(
+            sys,
+            "argv",
+            ["delete_gitlab_repos.py", "--mine", "--json"],
+        ), mock.patch.object(dgr, "fetch_projects", return_value=sample), mock.patch(
+            "sys.stdout", new_callable=lambda: __import__("io").StringIO()
+        ) as out:
+            rc = dgr.main()
+        self.assertEqual(rc, 0)
+        self.assertIn('"path_with_namespace": "team/demo"', out.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()
