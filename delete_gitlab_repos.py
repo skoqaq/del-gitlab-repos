@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import curses
 import json
 import os
 import ssl
@@ -12,7 +11,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from typing import Any
 
 
@@ -83,6 +82,16 @@ def parse_args() -> argparse.Namespace:
         help="Show what would be deleted without sending DELETE requests",
     )
     parser.add_argument(
+        "--list",
+        action="store_true",
+        help="List matching projects without launching the interactive curses UI",
+    )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Output listed projects as JSON (implies --list)",
+    )
+    parser.add_argument(
         "--permanetly-rm",
         "--permanently-rm",
         dest="permanently_rm",
@@ -90,6 +99,8 @@ def parse_args() -> argparse.Namespace:
         help="Immediately and permanently remove projects already scheduled for deletion.",
     )
     args = parser.parse_args()
+    if args.json:
+        args.list = True
 
     if not args.token:
         parser.error("missing GitLab token: pass --token or set GITLAB_TOKEN")
@@ -306,11 +317,37 @@ def main() -> int:
         return 1
 
     if not projects:
+        if args.json:
+            print("[]")
+            return 0
         print(f"No projects found for {source}.", file=sys.stderr)
         return 1
 
+    if args.list:
+        if args.json:
+            print(json.dumps([asdict(p) for p in projects], ensure_ascii=False, indent=2))
+        else:
+            for project in projects:
+                suffix = (
+                    f" (scheduled: {project.marked_for_deletion_on})"
+                    if project.marked_for_deletion_on
+                    else ""
+                )
+                print(f"{project.id}\t{project.path_with_namespace}{suffix}")
+        return 0
+
+    try:
+        import curses as _curses
+    except ImportError:
+        print(
+            "Interactive curses UI is unavailable on this platform; pass --list or --json.",
+            file=sys.stderr,
+        )
+        return 1
+
+    globals()["curses"] = _curses
     title = f"Select GitLab repos from {source}"
-    state = curses.wrapper(run_ui, projects, title)
+    state = _curses.wrapper(run_ui, projects, title)
 
     if state.cancelled:
         print("Cancelled.", file=sys.stderr)
