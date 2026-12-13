@@ -31,6 +31,12 @@ export GITLAB_TOKEN=glpat-xxxxx
 
 # Permanently remove projects scheduled for deletion
 ./delete_gitlab_repos.py --group my-team --permanently-rm
+
+# Target a self-hosted GitLab instance (or pass --token directly)
+export GITLAB_URL=https://gitlab.example.com
+./delete_gitlab_repos.py --mine --list
+# Or via CLI flags:
+./delete_gitlab_repos.py --gitlab-url https://gitlab.example.com --token glpat-xxxxx --mine --list
 ```
 
 ### Controls
